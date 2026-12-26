@@ -43,3 +43,10 @@ services:
             - driver: nvidia
               count: all
               capabilities: [ gpu ]
+
+networks:
+  ai_net:
+    driver: bridge
+
+volumes:
+  slm_data:
