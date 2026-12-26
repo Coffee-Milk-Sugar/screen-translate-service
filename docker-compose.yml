@@ -8,6 +8,13 @@ services:
       - slm_data:/root/.ollama
     networks:
       - ai_net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
     healthcheck:
       test: [ "CMD", "ollama", "list" ]
       interval: 10s
@@ -29,10 +36,10 @@ services:
         condition: service_healthy
     networks:
       - ai_net
-
-networks:
-  ai_net:
-    driver: bridge
-
-volumes:
-  slm_data:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [ gpu ]
