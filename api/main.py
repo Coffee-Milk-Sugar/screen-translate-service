@@ -3,8 +3,8 @@ from contextlib import asynccontextmanager
 import time
 import asyncio
 
-
 from cv import pipeline
+from llm.translator import translate_text
 
 
 @asynccontextmanager
@@ -15,7 +15,7 @@ async def lifespan(app: FastAPI):
     print(f"Initialization time: {time.perf_counter() - t_init:.2f} seconds")
 
     yield
-    print("Shutting down..,")
+    print("Shutting down...")
     del app.state.text_parser
 
 
@@ -25,7 +25,7 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/health")
 async def health_check(request: Request):
-    if not hasattr(request.app.state, "receipt_parser"):
+    if not hasattr(request.app.state, "text_parser"):
         raise HTTPException(
             status_code=503, detail="Text parser not initialized.")
     return {"status": "ok", "model_loaded": True}
@@ -51,7 +51,16 @@ async def translate(request: Request, file: UploadFile = File(...)):
         parsed_text = await asyncio.to_thread(
             request.app.state.text_parser.parse_bytes, data
         )
+        if not parsed_text.full_text.strip():
+            return {"status": "ok", "parsed_text": parsed_text, "translation": None}
+
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    return {"status": "ok", "parsed_text": parsed_text}
+    try:
+        translation = await asyncio.to_thread(translate_text, parsed_text)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502, detail=f"SLM translation failed: {exc}") from exc
+
+    return {"status": "ok", "parsed_text": parsed_text, "translation": translation}

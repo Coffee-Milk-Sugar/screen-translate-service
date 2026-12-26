@@ -1,0 +1,58 @@
+import json
+import logging
+import os
+import urllib.request
+
+from api.schemas import TranslationResponse
+from cv.ocr import ParsedScreenText
+from llm.prompts import SYSTEM_PROMPT
+
+logger = logging.getLogger(__name__)
+
+SLM_BASE_URL = os.getenv("SLM_BASE_URL", "http://slm:11434")
+SLM_MODEL = os.getenv("SLM_MODEL", "qwen2.5:3b")
+SLM_TIMEOUT_SEC = float(os.getenv("SLM_TIMEOUT_SEC", "15.0"))
+
+
+def translate_text(parsed: ParsedScreenText) -> TranslationResponse:
+    """
+    Translate text based on the preference set-up following the system prompt via the local Ollama SLM.
+    """
+
+    payload = {
+        "model": SLM_MODEL,
+        "temperature": 0.0,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "translation_response",
+                "schema": TranslationResponse.model_json_schema(),
+            }
+        },
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {"full_text": parsed.full_text, "lines": parsed.lines, },
+                    ensure_ascii=False
+                ),
+            },
+        ]
+    }
+
+    req = urllib.request.Request(
+        f"{SLM_BASE_URL}/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=SLM_TIMEOUT_SEC) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        raw_content = body["choices"][0]["message"]["content"]
+        return TranslationResponse.model_validate_json(raw_content)
+    except Exception as exc:
+        logger.warning("SLM translation failed: %s", exc)
+        raise
