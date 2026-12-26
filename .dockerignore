@@ -1,0 +1,30 @@
+# Git metadata
+.git
+.gitignore
+
+# Client dependencies
+client/
+
+# Python caches and local virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Local generated outputs, and model weights
+samples/
+output/
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
+# IDE and OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
