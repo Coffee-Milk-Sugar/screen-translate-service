@@ -3,7 +3,7 @@ services:
     image: ollama/ollama:latest
     container_name: slm-layer
     ports:
-      - "11434:11434" # Optional: expose only if testing directly from host
+      - "11434:11434"
     volumes:
       - slm_data:/root/.ollama
     networks:
@@ -13,6 +13,7 @@ services:
       interval: 10s
       timeout: 10s
       retries: 5
+      start_period: 10s
 
   api:
     build: .
@@ -22,7 +23,7 @@ services:
     environment:
       SLM_BASE_URL: "http://slm:11434"
       SLM_MODEL: "qwen2.5:3b"
-      SLM_TIMEOUT_SECONDS: "30"
+      SLM_TIMEOUT_SEC: "30"
     depends_on:
       slm:
         condition: service_healthy
