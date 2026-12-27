@@ -82,7 +82,6 @@ async def translate(request: Request, file: UploadFile = File(...)):
         )
 
     response = EnrichedTranslationResponse(
-        ocr_warning=translation.ocr_warning,
         units=enriched_units,
     )
     latency_ms = (time.perf_counter() - t0) * 1000
