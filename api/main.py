@@ -2,12 +2,29 @@ from fastapi import FastAPI, HTTPException, File, UploadFile, Request
 from contextlib import asynccontextmanager
 import time
 import asyncio
+import os
+import httpx
+import threading
 
 from cv import pipeline
 from llm.translator import translate_text
 from nlp.reading import to_reading
 from api.schemas import EnrichedTranslationResponse, EnrichedTranslationUnit
 from db.logger import log_translation, init_db
+
+
+def _warmup_slm() -> None:
+    base_url = os.getenv("SLM_BASE_URL", "http://slm:11434")
+    model = os.getenv("SLM_MODEL", "qwen2.5:7b")
+    try:
+        httpx.post(
+            f"{base_url}/api/generate",
+            json={"model": model, "prompt": ""},
+            timeout=120.0,
+        )
+        print(f"[warmup] {model} loaded into VRAM")
+    except Exception as e:
+        print(f"[warmup] skipped ({e})")
 
 
 @asynccontextmanager
@@ -18,13 +35,12 @@ async def lifespan(app: FastAPI):
     print(f"Initialization time: {time.perf_counter() - t_init:.2f} seconds")
     init_db()
     print(f"Logging database initialized")
+    threading.Thread(target=_warmup_slm, daemon=True).start()
 
     yield
     print("Shutting down...")
     del app.state.text_parser
 
-
-# TODO: add lifespan later for enabling GPU standby
 app = FastAPI(lifespan=lifespan)
 
 
