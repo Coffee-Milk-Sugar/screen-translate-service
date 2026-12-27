@@ -7,6 +7,7 @@ from cv import pipeline
 from llm.translator import translate_text
 from nlp.reading import to_reading
 from api.schemas import EnrichedTranslationResponse, EnrichedTranslationUnit
+from db.logger import log_translation, init_db
 
 
 @asynccontextmanager
@@ -15,6 +16,8 @@ async def lifespan(app: FastAPI):
     t_init = time.perf_counter()
     app.state.text_parser = pipeline.ScreenTextParser()
     print(f"Initialization time: {time.perf_counter() - t_init:.2f} seconds")
+    init_db()
+    print(f"Logging database initialized")
 
     yield
     print("Shutting down...")
@@ -59,6 +62,7 @@ async def translate(request: Request, file: UploadFile = File(...)):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    t0 = time.perf_counter()
     try:
         translation = await asyncio.to_thread(translate_text, parsed_text)
 
@@ -76,6 +80,13 @@ async def translate(request: Request, file: UploadFile = File(...)):
                 romaji=romaji,
             )
         )
+    latency_ms = (time.perf_counter() - t0) * 1000
+
+    try:
+        log_translation(enriched_units, latency_ms=latency_ms)
+    except Exception as e:
+        print(f"DB log failed {e}")
+
     return {
         "status": "ok",
         "parsed_text": parsed_text,
