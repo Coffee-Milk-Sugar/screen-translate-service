@@ -24,6 +24,7 @@ COPY api/ ./api/
 COPY cv/ ./cv/
 COPY llm/ ./llm/
 COPY nlp/ ./nlp/
+COPY db/ ./db/
 
 EXPOSE 8000
 
