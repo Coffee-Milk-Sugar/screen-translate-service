@@ -35,7 +35,7 @@ def init_db() -> None:
         conn.commit()
 
 
-def log_translation(response: Any, latency_ms: float | None = None) -> int:
+def log_translation(response: Any, latency_ms: float | None = None) -> int | None:
     """Save an EnrichedTranslationResponse to SQLite and return the capture_id."""
     data = response.model_dump() if hasattr(response, "model_dump") else response
 
@@ -72,7 +72,7 @@ def log_translation(response: Any, latency_ms: float | None = None) -> int:
                     capture_id,
                     idx,
                     u.get("reconstructed_jp", ""),
-                    u.get("kana", ""),
+                    u.get("hiragana", ""),
                     u.get("romaji", ""),
                     u.get("literal_en", ""),
                     u.get("natural_en", ""),

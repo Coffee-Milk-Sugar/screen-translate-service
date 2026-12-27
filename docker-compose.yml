@@ -29,6 +29,8 @@ services:
         condition: service_healthy
     environment:
       - OLLAMA_HOST=http://slm:11434
+    networks:
+      - ai_net
     entrypoint: [ "sh", "-c", "ollama pull qwen2.5:7b" ]
     restart: "no"
 

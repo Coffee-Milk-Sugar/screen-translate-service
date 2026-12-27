@@ -80,15 +80,20 @@ async def translate(request: Request, file: UploadFile = File(...)):
                 romaji=romaji,
             )
         )
+
+    response = EnrichedTranslationResponse(
+        ocr_warning=translation.ocr_warning,
+        units=enriched_units,
+    )
     latency_ms = (time.perf_counter() - t0) * 1000
 
     try:
-        log_translation(enriched_units, latency_ms=latency_ms)
+        log_translation(response, latency_ms=latency_ms)
     except Exception as e:
         print(f"DB log failed {e}")
 
     return {
         "status": "ok",
         "parsed_text": parsed_text,
-        "translation": EnrichedTranslationResponse(units=enriched_units),
+        "translation": response,
     }
