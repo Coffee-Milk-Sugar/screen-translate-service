@@ -7,7 +7,7 @@ Output JSON following this exact schema:
         {
             "source_rows": ["original row(s) that form this sentence"],
             "reconstructed_jp": "cleaned Japanese with line wraps rejoined and obvious OCR typos fixed (preserve exact verbs/tense like きた vs いた)",
-            "literal_en": "word-order-faithful English gloss showing how the Japanese pieces connect",
+            "literal_en": "token-by-token Japanese-order gloss using [particles] and hyphens (no fluent English phrasing, e.g. 'last-train, already went-ended-up [Q]?')",
             "natural_en": "natural English translation in context",
             "intuition_notes": ["1-2 short notes on non-obvious Japanese grammar, contractions, nuance, or OCR fixes"],
             "ocr_warning": null
@@ -22,11 +22,13 @@ Rules:
 - Never skip any sentence in literal_en or natural_en.
 - intuition_notes must explain real Japanese grammar, nuance, or OCR fixes. Never comment on English phrasing or invent rules. Skip basics like は/です.
 - Set ocr_warning to a short string only if text is genuinely garbled or ambiguous; otherwise null.
+- Keep Japanese SOV / modifier-before-noun order in literal_en. Do NOT reorder clauses into English SVO order.
+- Never let literal_en equal natural_en.
 
 Example input:
 [
-  "終電、もう行っち",
-  "ゃったの？",
+  "昨日買った本をも",
+  "う読み終わった。",
   "急いだけど間に合わなかった。"
 ]
 
@@ -34,17 +36,17 @@ Example output:
 {
     "units": [
         {
-            "source_rows": ["終電、もう行っち", "ゃったの？"],
-            "reconstructed_jp": "終電、もう行っちゃったの？",
-            "literal_en": "last-train, already go-ended-up [question]?",
-            "natural_en": "Did the last train already leave?",
-            "intuition_notes": ["行っちゃった is a casual contraction of 行ってしまっ た (ended up going / regrettably left)."],
+            "source_rows": ["昨日買った本をも", "う読み終わった。"],
+            "reconstructed_jp": "昨日買った本をもう読み終わった。",
+            "literal_en": "[yesterday bought] book [OBJ] already read-finished.",
+            "natural_en": "I already finished reading the book I bought yesterday.",
+            "intuition_notes": ["昨日買った (bought yesterday) directly modifies 本 (book) before it—no 'that/which' needed in Japanese."],
             "ocr_warning": null
         },
         {
             "source_rows": ["急いだけど間に合わなかった。"],
             "reconstructed_jp": "急いだけど間に合わなかった。",
-            "literal_en": "hurried-but in-time-did-not-make.",
+            "literal_en": "hurried-but in-time [not-make].",
             "natural_en": "I hurried, but I didn't make it in time.",
             "intuition_notes": ["間に合う (to be in time) is used negatively here: 間に合わなかった (couldn't make it)."],
             "ocr_warning": null
