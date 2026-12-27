@@ -19,6 +19,7 @@ Rules:
 - Put each distinct sentence in its own unit. Only merge rows when a single sentence wraps across lines.
 - Do not rewrite grammar or change verbs in reconstructed_jp—only rejoin wraps and fix clear OCR errors.
 - Keep literal_en strictly structural (hyphenated glosses are good); do not make it sound like natural_en.
+- Keep literal_en in strict Japanese word order, including nominalizers like のは -> [thing-that / reason] and sentence-final verbs/copulas (e.g. だった -> was).
 - Never skip any sentence in literal_en or natural_en.
 - intuition_notes must explain real Japanese grammar, nuance, or OCR fixes. Never comment on English phrasing or invent rules. Skip basics like は/です.
 - Set ocr_warning to a short string only if text is genuinely garbled or ambiguous; otherwise null.
