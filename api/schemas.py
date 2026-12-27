@@ -9,6 +9,8 @@ class TranslationUnit(BaseModel):
     natural_en: str
     intuition_notes: list[str] = Field(default_factory=list, max_length=5)
     ocr_warning: str | None = None
+    hiragana: str | None
+    romaji: str | None
 
 
 class TranslationResponse(BaseModel):

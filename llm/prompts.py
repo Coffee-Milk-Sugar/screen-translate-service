@@ -25,6 +25,7 @@ Rules:
 - Set ocr_warning to a short string only if text is genuinely garbled or ambiguous; otherwise null.
 - Keep Japanese SOV / modifier-before-noun order in literal_en. Do NOT reorder clauses into English SVO order.
 - Never let literal_en equal natural_en.
+- In intuition_notes, do NOT include romaji readings (write Japanese words in kana/kanji only, or omit the reading).
 
 Example input:
 [

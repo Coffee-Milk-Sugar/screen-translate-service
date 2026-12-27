@@ -23,6 +23,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 COPY api/ ./api/
 COPY cv/ ./cv/
 COPY llm/ ./llm/
+COPY nlp/ ./nlp/
 
 EXPOSE 8000
 
