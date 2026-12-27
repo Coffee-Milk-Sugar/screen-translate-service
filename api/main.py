@@ -5,6 +5,7 @@ import asyncio
 
 from cv import pipeline
 from llm.translator import translate_text
+from nlp.reading import to_reading
 
 
 @asynccontextmanager
@@ -59,6 +60,11 @@ async def translate(request: Request, file: UploadFile = File(...)):
 
     try:
         translation = await asyncio.to_thread(translate_text, parsed_text)
+        for unit in translation.units:
+            hiragana, romaji = to_reading(unit.reconstructed_jp)
+            unit.hiragana = hiragana
+            unit.romaji = romaji
+
     except Exception as exc:
         raise HTTPException(
             status_code=502, detail=f"SLM translation failed: {exc}") from exc
