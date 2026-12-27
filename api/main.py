@@ -6,6 +6,7 @@ import asyncio
 from cv import pipeline
 from llm.translator import translate_text
 from nlp.reading import to_reading
+from api.schemas import EnrichedTranslationResponse, EnrichedTranslationUnit
 
 
 @asynccontextmanager
@@ -60,13 +61,23 @@ async def translate(request: Request, file: UploadFile = File(...)):
 
     try:
         translation = await asyncio.to_thread(translate_text, parsed_text)
-        for unit in translation.units:
-            hiragana, romaji = to_reading(unit.reconstructed_jp)
-            unit.hiragana = hiragana
-            unit.romaji = romaji
 
     except Exception as exc:
         raise HTTPException(
             status_code=502, detail=f"SLM translation failed: {exc}") from exc
 
-    return {"status": "ok", "parsed_text": parsed_text, "translation": translation}
+    enriched_units = []
+    for unit in translation.units:
+        hiragana, romaji = to_reading(unit.reconstructed_jp)
+        enriched_units.append(
+            EnrichedTranslationUnit(
+                **unit.model_dump(),
+                hiragana=hiragana,
+                romaji=romaji,
+            )
+        )
+    return {
+        "status": "ok",
+        "parsed_text": parsed_text,
+        "translation": EnrichedTranslationResponse(units=enriched_units),
+    }

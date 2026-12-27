@@ -9,9 +9,18 @@ class TranslationUnit(BaseModel):
     natural_en: str
     intuition_notes: list[str] = Field(default_factory=list, max_length=5)
     ocr_warning: str | None = None
-    hiragana: str | None
-    romaji: str | None
 
 
 class TranslationResponse(BaseModel):
     units: list[TranslationUnit]
+
+# API-only output (adds deterministic readings after Ollama finishes)
+
+
+class EnrichedTranslationUnit(TranslationUnit):
+    hiragana: str | None = None
+    romaji: str | None = None
+
+
+class EnrichedTranslationResponse(BaseModel):
+    units: list[EnrichedTranslationUnit]
