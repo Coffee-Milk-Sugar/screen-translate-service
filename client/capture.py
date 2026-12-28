@@ -18,6 +18,7 @@ BORDER = 4
 # Bright magenta -> Windows treats this as invisible & click-through
 CHROMA_KEY = "#ff00ff"
 BORDER_COLOR = "#00ff00"
+CHANGE_COLOR = "#ff0000"
 HOTKEY = "<shift>+<alt>+s"
 VANISH_KEY = "<shift>+<alt>+i"
 PATH = r"C:\Users\Smile\Desktop\screenshot_samples\\"
@@ -64,27 +65,94 @@ class TranslationPopup:
         win = tk.Toplevel(self.root)
         win.title("Translation")
         win.attributes("-topmost", True)
-        win.configure(bg="#1e1e1e")
-        win.geometry("560x280+40+40")  # default size + top-left offset
+        win.configure(bg="#1e1e2e")
+        win.geometry("680x360+40+40")  # slightly roomier for larger JP text
 
-        # Close button just hides it instead of destroying state
         win.protocol("WM_DELETE_WINDOW", win.withdraw)
-
-        # Escape hides the popup quickly
         win.bind("<Escape>", lambda e: win.withdraw())
 
         text = tk.Text(
             win,
             wrap="word",
-            bg="#1e1e1e",
-            fg="#f0f0f0",
-            insertbackground="#f0f0f0",
-            font=("Consolas", 10),
-            padx=10,
-            pady=10,
+            bg="#1e1e2e",
+            fg="#cdd6f4",
+            insertbackground="#cdd6f4",
+            padx=16,
+            pady=14,
             relief="flat",
             borderwidth=0,
+            spacing1=2,
+            spacing3=4,
         )
+
+        # Typography & color hierarchy
+        text.tag_configure(
+            "header",
+            font=("Segoe UI", 9, "bold"),
+            foreground="#6c7086",
+            spacing3=6,
+        )
+        text.tag_configure(
+            "jp",
+            font=("Yu Gothic UI", 15, "bold"),
+            foreground="#f5e0dc",
+            spacing1=6,
+            spacing3=4,
+        )
+        text.tag_configure(
+            "kana",
+            font=("Yu Gothic UI", 11),
+            foreground="#a6adc8",
+        )
+        text.tag_configure(
+            "romaji",
+            font=("Segoe UI", 10, "italic"),
+            foreground="#7f849c",
+            spacing3=8,
+        )
+        text.tag_configure(
+            "label_lit",
+            font=("Segoe UI", 10, "bold"),
+            foreground="#f9e2af",
+        )
+        text.tag_configure(
+            "label_nat",
+            font=("Segoe UI", 10, "bold"),
+            foreground="#a6e3a1",
+        )
+        text.tag_configure(
+            "body",
+            font=("Segoe UI", 11),
+            foreground="#cdd6f4",
+            spacing3=4,
+        )
+        text.tag_configure(
+            "notes_hdr",
+            font=("Segoe UI", 9, "bold"),
+            foreground="#89b4fa",
+            spacing1=6,
+        )
+        text.tag_configure(
+            "notes",
+            font=("Segoe UI", 10),
+            foreground="#9399b2",
+            lmargin1=14,
+            lmargin2=14,
+            spacing1=2,
+        )
+        text.tag_configure(
+            "warn",
+            font=("Segoe UI", 10, "bold"),
+            foreground="#f38ba8",
+            spacing1=6,
+        )
+        text.tag_configure(
+            "divider",
+            foreground="#45475a",
+            spacing1=6,
+            spacing3=6,
+        )
+
         scrollbar = tk.Scrollbar(win, command=text.yview)
         text.configure(yscrollcommand=scrollbar.set)
 
@@ -94,19 +162,63 @@ class TranslationPopup:
         self.win = win
         self.text = text
 
-    def show_async(self, formatted_text: str):
+    def show_async(self, payload: dict, elapsed_ms: float):
         """Safe to call from any background worker thread."""
-        self.root.after(0, self._update, formatted_text)
+        self.root.after(0, self._update, payload, elapsed_ms)
 
-    def _update(self, formatted_text: str):
+    def _update(self, payload: dict, elapsed_ms: float):
         """Runs strictly on the tkinter main thread."""
         self._ensure_window()
-        self.text.configure(state="normal")
-        self.text.delete("1.0", "end")
-        self.text.insert("1.0", formatted_text)
-        # read-only, still selectable/copyable
-        self.text.configure(state="disabled")
+        t = self.text
+        t.configure(state="normal")
+        t.delete("1.0", "end")
 
+        units = payload.get("translation", {}).get("units", [])
+        if not units:
+            t.insert(
+                "end",
+                f"[{elapsed_ms / 1000:.2f}s] (No translation units returned)",
+                "header",
+            )
+            t.configure(state="disabled")
+            self.win.deiconify()
+            self.win.lift()
+            return
+
+        t.insert(
+            "end",
+            f"Translation ({elapsed_ms / 1000:.2f}s)  •  {len(units)} unit(s)\n",
+            "header",
+        )
+
+        for i, u in enumerate(units, start=1):
+            if i > 1:
+                t.insert(
+                    "end", "────────────────────────────────────────\n", "divider")
+
+            t.insert("end", f"[{i}] ", "header")
+            t.insert("end", f"{u['reconstructed_jp']}\n", "jp")
+
+            if hiragana := u.get("hiragana"):
+                t.insert("end", f"{hiragana}\n", "kana")
+            if romaji := u.get("romaji"):
+                t.insert("end", f"{romaji}\n", "romaji")
+
+            t.insert("end", "LIT   ", "label_lit")
+            t.insert("end", f"{u['literal_en']}\n", "body")
+
+            t.insert("end", "NAT   ", "label_nat")
+            t.insert("end", f"{u['natural_en']}\n", "body")
+
+            if notes := u.get("intuition_notes"):
+                t.insert("end", "Notes\n", "notes_hdr")
+                for n in notes:
+                    t.insert("end", f"• {n}\n", "notes")
+
+            if warn := u.get("ocr_warning"):
+                t.insert("end", f"⚠ OCR Warning: {warn}\n", "warn")
+
+        t.configure(state="disabled")  # read-only, still selectable/copyable
         self.win.deiconify()
         self.win.lift()
 
@@ -202,7 +314,7 @@ class CaptureBox:
             formatted = format_translation(resp, elapsed_ms)
             print(formatted)                 # keep terminal log
             # thread-safe UI update via root.after
-            self.popup.show_async(formatted)
+            self.popup.show_async(resp, elapsed_ms)
 
         except Exception as e:
             print(f"Send failed; {e}")
@@ -212,15 +324,11 @@ class CaptureBox:
 
     def border_vanish(self):
         if self.visible:
-            self.root.configure(bg=CHROMA_KEY)
-            self.grip_tl.configure(bg=CHROMA_KEY)
-            self.grip_br.configure(bg=CHROMA_KEY)
+            self._set_border_color(CHROMA_KEY)
             print("Border is hidden.")
             self.visible = False
         else:
-            self.root.configure(bg=BORDER_COLOR)
-            self.grip_tl.configure(bg=BORDER_COLOR)
-            self.grip_br.configure(bg=BORDER_COLOR)
+            self._set_border_color(BORDER_COLOR)
             print("Border is shown.")
             self.visible = True
 
@@ -236,11 +344,13 @@ class CaptureBox:
             shot = sct.grab(bbox)
             image = tools.to_png(shot.rgb, shot.size)
             if image:
+                self.flash_border()  # blinks red twice immediately on capture
                 threading.Thread(
                     target=self._send_in_background,
                     args=(image, bbox),
                     daemon=True,
                 ).start()
+
                 with open(PATH + "capture_sample.png", "wb") as f:
                     f.write(image)
             else:
@@ -284,6 +394,28 @@ class CaptureBox:
         new_y = self._start_win_y + (self._start_h - new_h)
 
         self.root.geometry(f"{new_w}x{new_h}+{new_x}+{new_y}")
+
+    def flash_border(self, color: str = "#ff3333", flashes: int = 2, interval_ms: int = 120):
+        """Blink the border non-blockingly using root.after."""
+        if not self.visible:
+            return  # Don't flash if the user hid the border with VANISH_KEY
+
+        def _step(remaining: int, is_on: bool):
+            if remaining <= 0:
+                self._set_border_color(
+                    BORDER_COLOR if self.visible else CHROMA_KEY)
+                return
+            self._set_border_color(color if is_on else BORDER_COLOR)
+            self.root.after(interval_ms, _step, remaining - 1, not is_on)
+
+        # flashes * 2 steps = on, off, on, off -> back to green
+        _step(flashes * 2, True)
+
+    def _set_border_color(self, color):
+        self.root.configure(bg=color)
+        self.grip_tl.configure(bg=color)
+        self.grip_br.configure(bg=color)
+        pass
 
 
 if __name__ == "__main__":
