@@ -43,9 +43,10 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+      - ocr_cache:/root/.cache
     environment:
       SLM_BASE_URL: "http://slm:11434"
-      SLM_MODEL: "qwen2.5:7b"
+      SLM_MODEL: "qwen3.5:4b"
       SLM_TIMEOUT_SEC: "120"
     depends_on:
       slm:
@@ -66,3 +67,4 @@ networks:
 
 volumes:
   slm_data:
+  ocr_cache:

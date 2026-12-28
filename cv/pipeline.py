@@ -8,6 +8,8 @@ from PIL import Image
 class ScreenTextParser:
     def __init__(self):
         self.ocr = PaddleOCR(
+            text_detection_model_name="PP-OCRv6_medium_det",
+            text_recognition_model_name="PP-OCRv6_medium_rec",
             device="gpu:0",
             lang="japan",
             use_doc_orientation_classify=False,
