@@ -22,6 +22,7 @@ def translate_text(parsed: ParsedScreenText) -> TranslationResponse:
     payload = {
         "model": SLM_MODEL,
         "temperature": 0.0,
+        "reasoning_effort": "none",
         "response_format": {
             "type": "json_schema",
             "json_schema": {
