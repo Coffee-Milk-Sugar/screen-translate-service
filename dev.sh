@@ -26,10 +26,10 @@ Usage: ./dev.sh <command> [args...]
 
 Commands:
   up          Start db and api containers in background
-  down        Stop all compose services (preserves pg_data volume)
+  down        Stop all compose services
   build       Rebuild compose images
   logs [svc]  Tail logs (defaults to api)
-  shell       Open bash shell inside api container with DATABASE_URL wired in
+  shell       Open bash shell inside api container
 EOF
     ;;
 esac
