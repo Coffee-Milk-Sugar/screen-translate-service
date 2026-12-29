@@ -17,13 +17,6 @@ case "$CMD" in
   logs)
     docker compose logs -f "${@:-api}"
     ;;
-  # gen-api)
-  #   echo "Ensuring api and frontend containers are running..."
-  #   docker compose up -d api frontend
-  #   echo "Generating TypeScript OpenAPI schema (frontend/src/shared/api/schema.d.ts)..."
-  #   docker compose exec -u "$(id -u):$(id -g)" frontend npm run gen-api
-  #   echo "Done! Updated frontend/src/shared/api/schema.d.ts"
-  #   ;;
   shell)
     docker compose run --rm api bash "$@"
     ;;

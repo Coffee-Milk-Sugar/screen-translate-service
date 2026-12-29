@@ -10,8 +10,8 @@ from llm.prompts import SYSTEM_PROMPT
 logger = logging.getLogger(__name__)
 
 SLM_BASE_URL = os.getenv("SLM_BASE_URL", "http://slm:11434")
-SLM_MODEL = os.getenv("SLM_MODEL", "qwen2.5:3b")
-SLM_TIMEOUT_SEC = float(os.getenv("SLM_TIMEOUT_SEC", "30.0"))
+SLM_MODEL = os.getenv("SLM_MODEL", "qwen3.5:4b")
+SLM_TIMEOUT_SEC = float(os.getenv("SLM_TIMEOUT_SEC", "120.0"))
 
 
 def translate_text(parsed: ParsedScreenText) -> TranslationResponse:

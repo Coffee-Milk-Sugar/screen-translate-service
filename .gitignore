@@ -5,6 +5,13 @@ __pycache__
 .venv
 samples/
 *.jpg
+.vscode/
+.idea/
+
 
 # All user translation data are ignored
 data/
+*.db
+*.db-wal
+*.db-shm
+*.png

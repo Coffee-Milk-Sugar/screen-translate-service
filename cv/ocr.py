@@ -1,9 +1,5 @@
-import argparse
-import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from statistics import median
-from datetime import datetime
-from paddleocr import PaddleOCR
 
 
 @dataclass

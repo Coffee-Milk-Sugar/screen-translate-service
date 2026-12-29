@@ -33,7 +33,7 @@ services:
       - OLLAMA_HOST=http://slm:11434
     networks:
       - ai_net
-    entrypoint: [ "sh", "-c", "ollama pull qwen2.5:7b" ]
+    entrypoint: [ "sh", "-c", "ollama pull qwen3.5:4b" ]
     restart: "no"
 
   api:

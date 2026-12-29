@@ -15,7 +15,7 @@ from db.logger import log_translation, init_db
 
 def _warmup_slm() -> None:
     base_url = os.getenv("SLM_BASE_URL", "http://slm:11434")
-    model = os.getenv("SLM_MODEL", "qwen2.5:7b")
+    model = os.getenv("SLM_MODEL", "qwen3.5:4b")
     try:
         httpx.post(
             f"{base_url}/api/generate",
