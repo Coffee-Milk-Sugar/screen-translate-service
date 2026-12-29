@@ -15,10 +15,10 @@ The project splits the lightweight capture UI on Windows from the GPU-accelerate
 - **Persistence (`data/`)** — Local SQLite database (`translations.db` with WAL mode) mounted at `./data:/app/data`.
 
 ## Prerequisites
-- - **GPU:** 6 GB VRAM minimum (~4.8 GB average usage for `qwen3.5:4b` + PaddleOCR); 8 GB VRAM recommended (tested on RTX 4060 Laptop).
+- **GPU:** 6 GB VRAM minimum (~4.8 GB average usage for `qwen3.5:4b` + PaddleOCR); 8 GB VRAM recommended (tested on RTX 4060 Laptop).
 - **Backend (WSL2 / Linux):** Docker, Docker Compose, and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for GPU passthrough.
 - **Client (Windows):** Python 3.10+ with:
-  ```bash
+```bash
   pip install mss pynput httpx
 
 ```
