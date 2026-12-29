@@ -1,6 +1,4 @@
-Here is a clean, ready-to-commit `README.md` tailored to your exact stack, hotkeys, and Docker Compose setup. I also left a placeholder image link at the top for whenever you drop a screenshot into `assets/demo.png`.
 
-```markdown
 # screen-translate-cv-service
 
 A local, offline screen-capture OCR and translation tool built for language learning (visual novels, games, manga, and Japanese UI text). Designed to run comfortably on a single laptop GPU (tested on an **RTX 4060 / 8GB VRAM**).
@@ -17,7 +15,7 @@ The project splits the lightweight capture UI on Windows from the GPU-accelerate
 - **Persistence (`data/`)** — Local SQLite database (`translations.db` with WAL mode) mounted at `./data:/app/data`.
 
 ## Prerequisites
-
+- - **GPU:** 6 GB VRAM minimum (~4.8 GB average usage for `qwen3.5:4b` + PaddleOCR); 8 GB VRAM recommended (tested on RTX 4060 Laptop).
 - **Backend (WSL2 / Linux):** Docker, Docker Compose, and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) for GPU passthrough.
 - **Client (Windows):** Python 3.10+ with:
   ```bash
@@ -88,9 +86,5 @@ Environment variables configured in `docker-compose.yml`:
 ## License
 
 [MIT](https://www.google.com/search?q=LICENSE)
-
-```
-
-
 
 ```
