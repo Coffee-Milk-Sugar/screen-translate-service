@@ -21,7 +21,7 @@ BORDER_COLOR = "#00ff00"
 CHANGE_COLOR = "#ff0000"
 HOTKEY = "<shift>+<alt>+s"
 VANISH_KEY = "<shift>+<alt>+i"
-PATH = r"C:\Users\Smile\Desktop\screenshot_samples\\"
+# PATH = r"C:" # Debug Use
 
 
 def format_translation(payload: dict, elapsed_ms: float) -> str:
@@ -351,8 +351,8 @@ class CaptureBox:
                     daemon=True,
                 ).start()
 
-                with open(PATH + "capture_sample.png", "wb") as f:
-                    f.write(image)
+                # with open(PATH + "capture_sample.png", "wb") as f: # Debug use
+                #     f.write(image)
             else:
                 print("No image captured")
 

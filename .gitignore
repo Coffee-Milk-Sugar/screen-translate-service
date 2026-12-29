@@ -5,4 +5,6 @@ __pycache__
 .venv
 samples/
 *.jpg
+
+# All user translation data are ignored
 data/
