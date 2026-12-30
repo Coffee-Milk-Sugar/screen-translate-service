@@ -43,11 +43,12 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
-      - ocr_cache:/root/.cache
+      - ocr_cache:/root/.paddlex
     environment:
       SLM_BASE_URL: "http://slm:11434"
       SLM_MODEL: "qwen3.5:4b"
       SLM_TIMEOUT_SEC: "120"
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: True
     depends_on:
       slm:
         condition: service_healthy
