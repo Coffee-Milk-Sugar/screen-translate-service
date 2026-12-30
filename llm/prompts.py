@@ -26,7 +26,7 @@ Rules:
 - Keep Japanese SOV / modifier-before-noun order in literal_en. Do NOT reorder clauses into English SVO order.
 - Never let literal_en equal natural_en.
 - In notes, never write romaji or kana readings in parentheses—refer only to the original Japanese text and its meaning. Readings are generated separately.
-- If previous_context is provided, use those lines strictly as read-only background to resolve dropped subjects, pronouns, tense, and speaker tone. Do NOT translate, include, or repeat previous_context in your output units.
+- If previous_context is provided, read it strictly as background to resolve dropped subjects/objects and speaker tone. Do NOT translate or repeat previous_context in units. When a specific person (e.g., 姉, 兄, 彼女, etc.) is mentioned in previous_context, use the matching pronoun (she/her, he/him) in natural_en instead of generic they/you.
 
 Example input:
 [

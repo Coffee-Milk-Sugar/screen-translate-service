@@ -18,13 +18,13 @@ def translate_text(parsed: ParsedScreenText, previous_context: list[str] | None 
     """
     Translate text based on the preference set-up following the system prompt via the local Ollama SLM.
     """
-    user_payload: dict[str, object] = {
-        "full_text": parsed.full_text,
-        "lines": parsed.lines,
-    }
-
+    user_payload: dict[str, object] = {}
     if previous_context:
         user_payload["previous_context"] = previous_context[-2:]
+    user_payload["full_text"] = parsed.full_text
+    user_payload["lines"] = parsed.lines
+
+    print(f"[slm] user_payload={user_payload}")
 
     payload = {
         "model": SLM_MODEL,
