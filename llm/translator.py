@@ -14,10 +14,17 @@ SLM_MODEL = os.getenv("SLM_MODEL", "qwen3.5:4b")
 SLM_TIMEOUT_SEC = float(os.getenv("SLM_TIMEOUT_SEC", "120.0"))
 
 
-def translate_text(parsed: ParsedScreenText) -> TranslationResponse:
+def translate_text(parsed: ParsedScreenText, previous_context: list[str] | None = None,) -> TranslationResponse:
     """
     Translate text based on the preference set-up following the system prompt via the local Ollama SLM.
     """
+    user_payload: dict[str, object] = {
+        "full_text": parsed.full_text,
+        "lines": parsed.lines,
+    }
+
+    if previous_context:
+        user_payload["previous_context"] = previous_context[-2:]
 
     payload = {
         "model": SLM_MODEL,
@@ -35,7 +42,7 @@ def translate_text(parsed: ParsedScreenText) -> TranslationResponse:
             {
                 "role": "user",
                 "content": json.dumps(
-                    {"full_text": parsed.full_text, "lines": parsed.lines, },
+                    user_payload,
                     ensure_ascii=False
                 ),
             },

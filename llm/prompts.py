@@ -25,7 +25,8 @@ Rules:
 - Set ocr_warning to a short string only if text is genuinely garbled or ambiguous; otherwise null.
 - Keep Japanese SOV / modifier-before-noun order in literal_en. Do NOT reorder clauses into English SVO order.
 - Never let literal_en equal natural_en.
-- "In notes, never write romaji or kana readings in parentheses—refer only to the original Japanese text and its meaning. Readings are generated separately."
+- In notes, never write romaji or kana readings in parentheses—refer only to the original Japanese text and its meaning. Readings are generated separately.
+- If previous_context is provided, use those lines strictly as read-only background to resolve dropped subjects, pronouns, tense, and speaker tone. Do NOT translate, include, or repeat previous_context in your output units.
 
 Example input:
 [

@@ -5,7 +5,7 @@ import time
 from mss import MSS, tools
 from pynput import keyboard
 from sender import send_image
-
+from collections import deque
 
 # 1. Fix Windows DPI scaling BEFORE creating any tkinter windows
 #    2 = PROCESS_PER_MONITOR_DPI_AWARE
@@ -21,6 +21,10 @@ BORDER_COLOR = "#00ff00"
 CHANGE_COLOR = "#ff0000"
 HOTKEY = "<shift>+<alt>+s"
 VANISH_KEY = "<shift>+<alt>+i"
+CONTEXT_CLEAR_KEY = "<shift>+<alt>+r"
+
+recent_context: deque[str] = deque(maxlen=2)
+context_lock = threading.Lock()
 
 
 def format_translation(payload: dict, elapsed_ms: float) -> str:
@@ -282,13 +286,14 @@ class CaptureBox:
 
         # Start global hotkey listener on a background thread
         self.listener = keyboard.GlobalHotKeys({HOTKEY: self._trigger_capture,
-                                                VANISH_KEY: self._trigger_vanish}
+                                                VANISH_KEY: self._trigger_vanish,
+                                                CONTEXT_CLEAR_KEY: self.reset_context}
                                                )
         self.listener.start()
 
         print(
-            f"Drag the green border to move. Press {HOTKEY} to capture test_capture.png.")
-        print(f"Press {VANISH_KEY} to hide the border.")
+            f"Drag the green border to move. Press {HOTKEY} to capture and translate.")
+        print(f"Press {HOTKEY} to capture image and translate, {VANISH_KEY} to hide the border, {CONTEXT_CLEAR_KEY} to clear context.")
         self.root.mainloop()
 
     def _start_drag(self, event):
@@ -306,8 +311,20 @@ class CaptureBox:
 
     def _send_in_background(self, image: bytes, bbox: dict):
         try:
+            with context_lock:
+                ctx_snapshot = list(recent_context)
             t0 = time.perf_counter()
-            resp = send_image(image)
+            print("Sending image")
+            resp = send_image(image, previous_context=ctx_snapshot)
+
+            # Append successful translation:
+            full_text = resp.get("parsed_text", {}).get(
+                "full_text", "").strip()
+            if full_text:
+                with context_lock:
+                    if not recent_context or recent_context[-1] != full_text:
+                        recent_context.append(full_text)
+
             print(f"Sent to backend | bbox={bbox} |")
             elapsed_ms = (time.perf_counter() - t0) * 1000
             formatted = format_translation(resp, elapsed_ms)
@@ -351,6 +368,11 @@ class CaptureBox:
                 ).start()
             else:
                 print("No image captured")
+
+    def reset_context(self):
+        with context_lock:
+            recent_context.clear()
+        print("[context] cleared")
 
     def _start_resize(self, event):
         self._resize_start_x = event.x_root

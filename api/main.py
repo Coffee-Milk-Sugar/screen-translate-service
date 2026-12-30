@@ -1,9 +1,10 @@
-from fastapi import FastAPI, HTTPException, File, UploadFile, Request
+from fastapi import FastAPI, HTTPException, File, UploadFile, Request, Form
 from contextlib import asynccontextmanager
 import time
 import asyncio
 import os
 import httpx
+import json
 import threading
 
 from cv import pipeline
@@ -53,7 +54,10 @@ async def health_check(request: Request):
 
 
 @app.post("/translate")
-async def translate(request: Request, file: UploadFile = File(...)):
+async def translate(
+        request: Request,
+        file: UploadFile = File(...),
+        previous_context: str = Form("[]")):
 
     if not hasattr(request.app.state, "text_parser"):
         raise HTTPException(
@@ -69,6 +73,13 @@ async def translate(request: Request, file: UploadFile = File(...)):
     data = await file.read()
 
     try:
+        context_list = json.loads(previous_context)
+        if not isinstance(context_list, list):
+            context_list = []
+    except json.JSONDecodeError:
+        context_list = []
+
+    try:
         parsed_text = await asyncio.to_thread(
             request.app.state.text_parser.parse_bytes, data
         )
@@ -80,7 +91,7 @@ async def translate(request: Request, file: UploadFile = File(...)):
 
     t0 = time.perf_counter()
     try:
-        translation = await asyncio.to_thread(translate_text, parsed_text)
+        translation = await asyncio.to_thread(translate_text, parsed_text, previous_context=context_list)
 
     except Exception as exc:
         raise HTTPException(
